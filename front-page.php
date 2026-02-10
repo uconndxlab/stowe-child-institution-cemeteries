@@ -26,6 +26,7 @@ if (isset($_GET['aof'])) {
 $institution_cemteries = new WP_Query($args);
 
 ?>
+<?php echo do_shortcode('[fl_builder_insert_layout id=38]'); ?>
 
 <!--mapbox-->
 <link href="https://api.mapbox.com/mapbox-gl-js/v3.0.1/mapbox-gl.css" rel="stylesheet">
@@ -36,7 +37,7 @@ $institution_cemteries = new WP_Query($args);
       <div class="filter-container" style="position: absolute; z-index: 100; right: 45px; top: 10px ">
         <div style="display: flex; flex-direction:column;">
           <form role="search" id="search-form">
-            <input id="search-bar" type="text" placeholder="Search Insitution Cemetery" style="position: relative; left: 10px;"></input>
+            <input id="search-bar" type="text" placeholder="Search Institution Cemetery" style="position: relative; left: 10px;"></input>
             <!-- <button id="search-btn" type="submit" class="btn btn-search"> -->
               <i class="fa-solid fa-magnifying-glass" style="position: relative; right: 20px">
               </i>
@@ -77,8 +78,6 @@ $institution_cemteries = new WP_Query($args);
             <br>
             <select id="state" class="" name="state">
               <option value="all">All</option>
-              <option value="PA">PA</option>
-              <option value="NY">NY</option>
             </select>
           </div>
   
@@ -87,8 +86,8 @@ $institution_cemteries = new WP_Query($args);
         </div>
       </div>
       
-      <div id="map">
-            <ul id="cemeteries-list" class="">        
+      <div id="map" class="mapboxgl-map">
+            <ul id="cemeteries-list" class="" style="height:100vh">        
       </div>
 
 </section>
@@ -123,7 +122,7 @@ map.setStyle('mapbox://styles/uconndxgroup/clua5v1ze01ih01nwfjod29sl');
 
 // Fetch cemetery data
 async function getAllCemeteries() {
-  const response = await fetch('https://dmd.dev.uconn.edu/institution-cemetery-project/wp-json/wp/v2/cemetery');
+  const response = await fetch('https://institution-cemeteries.dxgdev.info/wp-json/wp/v2/cemetery?per_page=100');
   return await response.json();
 }
 
@@ -138,22 +137,22 @@ const renderList = (cemeteries) => {
     const el = document.createElement('div');
     el.classList.add('marker-red');  // Add the default marker class
     // Check if there is a featured image and its alt text
-    const imageUrl = element.featured_image_url.url || ''; // Fallback if image URL is not available
-    const imageAlt = element.featured_image_url.alt || 'No Image Available'; // Fallback for alt text
+    const imageUrl = element.featured_image_acf?.url || '';
+    const imageAlt = element.featured_image_acf?.alt || 'No Image Available';
 
     // Create the HTML content for the popup
     let popupContent = `
-        <h3 style="font-size:20px;line-height:24px;margin-top:10px">${element.title.rendered}</h3>
+        <h3 style="font-size:20px;line-height:24px;margin-top:12px;color:#000;">${element.title.rendered}</h3>
         <p><strong>${element.acf.city}, ${element.acf.state}</strong></p>
         <p>Operational Years: ${element.acf.years_of_operation}</p>
         <a href="${element.link}">LEARN MORE</a>
     `;
 
     // Check if the image URL is available and add the image HTML if true
-    if (element.featured_image_url && element.featured_image_url.url) {
+    if (element.featured_image_acf && element.featured_image_acf.url) {
         popupContent = `
             <div style="text-align: center;">
-                <img src="${element.featured_image_url.url}" alt="${element.featured_image_url.alt || 'No Image Available'}" style="max-width: 100%; height: auto; margin-bottom: 5px; border-radius:5px 5px 0px 0px">
+                <img src="${element.featured_image_acf.url}" alt="${element.featured_image_acf.alt || 'No Image Available'}" style="max-width: 100%; height: auto; margin-bottom: 5px; border-radius:5px 5px 0px 0px">
             </div>
             ${popupContent}
         `;
@@ -184,6 +183,35 @@ const renderList = (cemeteries) => {
     currentMarkers.push(marker); // Add marker to the array
   });
 };
+
+// Utility to populate state dropdown from cemetery data
+function populateStateDropdown(cemeteries) {
+  const states = new Set();
+
+  // Loop through each cemetery and collect unique states
+  cemeteries.forEach(cemetery => {
+    if (cemetery.acf?.state) {
+      states.add(cemetery.acf.state);
+    }
+  });
+
+  // Convert Set to Array and sort alphabetically
+  const sortedStates = Array.from(states).sort();
+
+  // Get the state select element
+  const stateSelect = document.getElementById('state');
+
+  // Clear any existing options except "All"
+  stateSelect.innerHTML = '<option value="all">All</option>';
+
+  // Append each state as an option
+  sortedStates.forEach(state => {
+    const option = document.createElement('option');
+    option.value = state;
+    option.textContent = state;
+    stateSelect.appendChild(option);
+  });
+}
 
 // Filter cemeteries based on active filters
 const filterCemeteries = () => {
@@ -232,6 +260,8 @@ searchForm.addEventListener('submit', function (e) {
 window.addEventListener('DOMContentLoaded', async () => {
   cemeteries = await getAllCemeteries();
   filteredCemeteries = cemeteries; // Initialize with all cemeteries
+    populateStateDropdown(cemeteries); // populate dropdown
+
   renderList(filteredCemeteries);
 
   const categories = document.querySelectorAll('.category'); // Requery after DOM load

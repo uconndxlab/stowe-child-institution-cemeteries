@@ -5,12 +5,13 @@
  Template:     cornerstone
  Version:      1
 */
-@import url(../beecher-stowe/css/bs-color-husky-blue.css);
-@import url(../beecher-stowe/css/bs-font-compressed.css);
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap');
  /* Map container */
+ :root {
+    --background-color: #163347;
+}
 #map {
-    height: 100vh;
+    height:calc(100vh - 92px)!important;
     width:100%;
   }
   
@@ -52,9 +53,25 @@
     margin-bottom: 10px;
   }
   
-  .mapboxgl-popup-close-button {
+  .mapboxgl-popup-content .mapboxgl-popup-close-button {
     font-size: 25px;
+    color: #000;
+    background: rgba(255,255,255,0.3);
+    border-radius: 0px 10px 0px 30px;
   }
+
+  .mapboxgl-popup-close-button {
+    position: absolute !important;
+    top: 5px !important;
+    right: 5px !important;
+    z-index: 9999 !important;
+    padding:0px 8px;
+}
+
+    .mapboxgl-popup-content .mapboxgl-popup-close-button:hover{
+    border:none;
+    background: rgba(255,255,255,0.8);
+    }
   
   .mapboxgl-popup-content a {
     color: #fff!important;
@@ -105,6 +122,10 @@
 
   #search-form{
     margin-right:20px;
+  }
+
+  #search-bar::placeholder{
+    color:#3d3d3d
   }
   
   .filter-button {
@@ -165,7 +186,7 @@
   
   /*marker*/
   .marker-red {
-    background-image: url('https://dmd.dev.uconn.edu/institution-cemetery-project/wp-content/uploads/sites/13/2025/02/mapbox-icon-beige.png');
+    background-image: url('http://institution-cemeteries.dxgdev.info/wp-content/uploads/2025/05/mapbox-icon-beige.png');
     background-size: cover;
     width: 40px;
     height: 40px;
@@ -236,4 +257,8 @@
 .cemetery-numbers{
     display:flex;
     flex-wrap:wrap;
+}
+
+#prebuilt-area{
+  color:#fff!important;
 }
