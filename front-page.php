@@ -122,7 +122,7 @@ map.setStyle('mapbox://styles/uconndxgroup/clua5v1ze01ih01nwfjod29sl');
 
 // Fetch cemetery data
 async function getAllCemeteries() {
-  const response = await fetch('https://institution-cemeteries.dxgdev.info/wp-json/wp/v2/cemetery?per_page=100');
+  const response = await fetch('https://institutioncemeteryproject.com/wp-json/wp/v2/cemetery?per_page=100');
   return await response.json();
 }
 
